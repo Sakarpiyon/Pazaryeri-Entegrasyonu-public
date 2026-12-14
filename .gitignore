@@ -1,0 +1,15 @@
+.next/
+node_modules/
+dist/
+coverage/
+*.log
+~$*.xlsx
+Örnek Veri Seti/**/*.pdf
+Örnek Veri Seti/**/*.xlsx
+Örnek Veri Seti/**/*.xls
+Örnek Veri Seti/**/*.xlsm
+.env
+.env.local
+prisma/dev.db
+prisma/dev.db-journal
+data_backup/*.db

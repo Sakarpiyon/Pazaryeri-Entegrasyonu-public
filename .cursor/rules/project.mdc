@@ -1,0 +1,18 @@
+---
+description: Pazaryeri Entegrasyonu proje kuralları
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Proje Kuralları
+
+- Kullanıcıyla her zaman Türkçe konuş.
+- Next.js, TypeScript ve Prisma standartlarını koru.
+- Pazaryeri parser mantığını modüler adaptörlerde tut.
+- UI bileşenleri ortak tasarım dilinden kopmamalı.
+- Operasyon paneli sade, yoğun veriyle çalışmaya uygun ve hızlı taranabilir olmalı.
+- Light/dark tema desteğini bozma.
+- Tek dosyada büyük, sorumluluğu karışık kod yazma.
+- Kişisel verileri console log veya test çıktısına basma.
+- Her yeni parser davranışı için fixture tabanlı test ekle.
+- Kullanıcı bilgilendirme, uyarı ve onay akışlarında browser `alert`, `confirm` veya `prompt` kullanma; uygulama içi modal, toast, banner veya panel bileşeni kullan.

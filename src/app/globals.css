@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f7f4;
+  --foreground: #1b1b18;
+  --muted: #73736d;
+  --panel: #ffffff;
+  --panel-strong: #f0f0eb;
+  --border: #deded6;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --danger: #b42318;
+  --warning: #b54708;
+}
+
+[data-theme="dark"] {
+  --background: #141513;
+  --foreground: #f3f3ee;
+  --muted: #a5a59c;
+  --panel: #1d1f1c;
+  --panel-strong: #262923;
+  --border: #383b34;
+  --primary: #2dd4bf;
+  --primary-foreground: #082f2a;
+  --danger: #f97066;
+  --warning: #fdb022;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12.7mm;
+}
+
+@media print {
+  :root,
+  [data-theme="dark"] {
+    --background: #ffffff;
+    --foreground: #1b1b18;
+    --muted: #66665f;
+    --panel: #ffffff;
+    --panel-strong: #f0f0eb;
+    --border: #c7c7bd;
+    --primary: #0f766e;
+    --primary-foreground: #ffffff;
+    --danger: #b42318;
+    --warning: #b54708;
+  }
+
+  html,
+  body {
+    background: #ffffff;
+  }
+
+  body {
+    color: #1b1b18;
+    font-size: 9pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  main,
+  section {
+    background: #ffffff !important;
+  }
+
+  aside,
+  header,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .min-h-screen,
+  .min-h-screen > .flex {
+    min-height: auto !important;
+  }
+
+  .max-w-7xl {
+    max-width: none !important;
+  }
+
+  .p-4 {
+    padding: 0 !important;
+  }
+
+  .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 4mm !important;
+  }
+
+  section.rounded-lg {
+    border-color: #c7c7bd !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  section.rounded-lg > div {
+    padding: 4mm !important;
+  }
+
+  .overflow-x-auto {
+    overflow: visible !important;
+  }
+
+  .order-print-page {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .order-print-card {
+    break-inside: auto;
+  }
+
+  .order-print-header {
+    border-bottom: 0.35pt solid #c7c7bd !important;
+    padding: 3mm 4mm !important;
+  }
+
+  .order-print-body {
+    padding: 3mm 4mm !important;
+  }
+
+  .order-print-summary,
+  .order-print-billing,
+  .order-print-totals {
+    display: grid !important;
+    gap: 2mm !important;
+  }
+
+  .order-print-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .order-print-billing {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.8fr) minmax(0, 1fr) !important;
+  }
+
+  .order-print-totals {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  .order-print-info {
+    background: #f0f0eb !important;
+    border: 0.35pt solid #d6d6cc !important;
+    border-radius: 0 !important;
+    color: #1b1b18 !important;
+    min-height: auto !important;
+    padding: 2mm !important;
+  }
+
+  .order-print-info .text-xs {
+    color: #66665f !important;
+    font-size: 6.5pt !important;
+    line-height: 1.1 !important;
+  }
+
+  .order-print-info .text-sm,
+  .order-print-info .text-base,
+  .order-print-info .text-lg {
+    color: #1b1b18 !important;
+    font-size: 8pt !important;
+    line-height: 1.25 !important;
+  }
+
+  .order-print-info .mt-1 {
+    margin-top: 1mm !important;
+  }
+
+  .order-print-section h2 {
+    margin: 0 0 2mm !important;
+    font-size: 9pt !important;
+  }
+
+  .order-print-items {
+    border-radius: 0 !important;
+  }
+
+  .order-print-item-row {
+    display: grid !important;
+    grid-template-columns: 12mm 28mm minmax(0, 1fr) 18mm 24mm 24mm !important;
+    gap: 2mm !important;
+    min-width: 0 !important;
+    padding: 2mm !important;
+    font-size: 7.5pt !important;
+    line-height: 1.2 !important;
+  }
+
+  .order-print-item-header {
+    background: #e8e8df !important;
+    color: #66665f !important;
+    font-size: 6.5pt !important;
+  }
+
+  .order-print-item-row img {
+    max-width: 10mm !important;
+    max-height: 10mm !important;
+  }
+
+  .order-print-item-row a {
+    color: #1b1b18 !important;
+    text-decoration: none !important;
+  }
+}

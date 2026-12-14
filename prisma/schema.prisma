@@ -1,0 +1,235 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  OPERATOR
+  VIEWER
+}
+
+enum MarketplaceCode {
+  TRENDYOL
+  N11
+  HEPSIBURADA
+  TICIMAX
+  IKAS
+  IDEASOFT
+  TSOFT
+  FIRMA_SITESI
+}
+
+enum UploadedFileStatus {
+  PARSED
+  FAILED
+}
+
+enum OrderActionType {
+  PREVIEW
+  PDF_DOWNLOAD
+  PRINT
+  MAILTO
+  NOTE_UPDATE
+  ERP_MANUAL_TRANSFER
+  ERP_TRANSFER_RESET
+}
+
+model ErpSettings {
+  id                 String   @id @default("default")
+  brand              String?
+  version            String?
+  sqlServerAddress   String?
+  databaseName       String?
+  defaultCompanyDatabase String?
+  defaultCompanyName String?
+  defaultPeriodCode  String?
+  username           String?
+  passwordCiphertext String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model User {
+  id          String           @id @default(cuid())
+  name        String
+  email       String           @unique
+  role        UserRole         @default(OPERATOR)
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  uploads     UploadedFile[]
+  orders      Order[]          @relation("CreatedOrders")
+  actionLogs  OrderActionLog[]
+}
+
+model Marketplace {
+  id        String          @id @default(cuid())
+  code      MarketplaceCode @unique
+  name      String
+  isActive  Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  orders    Order[]
+  catalogs  ProductCatalog[]
+  uploads   UploadedFile[]
+}
+
+model UploadedFile {
+  id            String             @id @default(cuid())
+  originalName  String
+  sha256        String             @unique
+  mimeType      String?
+  size          Int
+  marketplaceId String?
+  uploadedById  String
+  status        UploadedFileStatus
+  errorMessage  String?
+  createdAt     DateTime           @default(now())
+  marketplace   Marketplace?       @relation(fields: [marketplaceId], references: [id])
+  uploadedBy    User               @relation(fields: [uploadedById], references: [id])
+  orders        Order[]
+}
+
+model Order {
+  id                String           @id @default(cuid())
+  marketplaceId     String
+  uploadedFileId    String?
+  createdById       String?
+  orderNumber       String
+  packageNumber     String?
+  cargoCompany      String?
+  cargoCode         String?
+  status            String?
+  orderDate         DateTime?
+  dueDate           DateTime?
+  shippedAt         DateTime?
+  deliveredAt       DateTime?
+  customerName      String
+  customerEmail     String?
+  customerPhone     String?
+  shippingAddress   String?
+  invoiceAddress    String?
+  invoiceCustomer   String?
+  invoiceTitle      String?
+  invoiceTaxNumber  String?
+  invoiceTaxOffice  String?
+  country           String?
+  customerNote      String?
+  sellerPrivateNote String?
+  erpTransferredAt  DateTime?
+  erpTransferMode   String?
+  rawPayload        Json?
+  reviewedAt        DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  marketplace       Marketplace      @relation(fields: [marketplaceId], references: [id])
+  uploadedFile      UploadedFile?    @relation(fields: [uploadedFileId], references: [id])
+  createdBy         User?            @relation("CreatedOrders", fields: [createdById], references: [id])
+  items             OrderItem[]
+  totals            OrderTotals?
+  actionLogs        OrderActionLog[]
+
+  @@unique([marketplaceId, orderNumber, packageNumber])
+  @@index([orderNumber])
+  @@index([customerName])
+  @@index([orderDate])
+  @@index([deliveredAt])
+}
+
+model OrderItem {
+  id                    String             @id @default(cuid())
+  orderId               String
+  barcode               String?
+  productCode           String?
+  productName           String
+  brand                 String?
+  quantity              Decimal            @default(1)
+  unitPrice             Decimal            @default(0)
+  salesAmount           Decimal            @default(0)
+  discountAmount        Decimal            @default(0)
+  marketplaceDiscount   Decimal            @default(0)
+  commissionRate        Decimal?
+  vatRate               Decimal?
+  invoiceAmount         Decimal            @default(0)
+  gtipCode              String?
+  imageUrl              String?
+  productUrl            String?
+  rawPayload            Json?
+  order                 Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productMatchNotes     ProductMatchNote[]
+
+  @@index([productCode])
+  @@index([barcode])
+  @@index([productName])
+}
+
+model OrderTotals {
+  id                  String  @id @default(cuid())
+  orderId             String  @unique
+  subtotal            Decimal @default(0)
+  discountTotal       Decimal @default(0)
+  marketplaceDiscount Decimal @default(0)
+  commissionTotal     Decimal @default(0)
+  vatBase             Decimal @default(0)
+  vatTotal            Decimal @default(0)
+  grandTotal          Decimal @default(0)
+  order               Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model ProductCatalog {
+  id            String       @id @default(cuid())
+  marketplaceId String
+  name          String
+  sourceName    String?
+  uploadedAt    DateTime     @default(now())
+  marketplace   Marketplace  @relation(fields: [marketplaceId], references: [id])
+  products      Product[]
+}
+
+model Product {
+  id             String         @id @default(cuid())
+  catalogId      String
+  marketplaceId  String
+  productCode    String
+  barcode        String?
+  name           String
+  salesUrl       String?
+  imageUrl       String?
+  listPrice      Decimal?
+  vatRate        Decimal?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  catalog        ProductCatalog @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+
+  @@unique([marketplaceId, productCode])
+  @@index([barcode])
+  @@index([name])
+}
+
+model ProductMatchNote {
+  id           String    @id @default(cuid())
+  orderItemId  String
+  productId    String?
+  severity     String
+  message      String
+  createdAt    DateTime  @default(now())
+  orderItem    OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+}
+
+model OrderActionLog {
+  id        String          @id @default(cuid())
+  orderId   String
+  userId    String?
+  action    OrderActionType
+  detail    String?
+  createdAt DateTime        @default(now())
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user      User?           @relation(fields: [userId], references: [id])
+
+  @@index([action])
+  @@index([createdAt])
+}
